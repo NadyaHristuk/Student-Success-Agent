@@ -1,165 +1,103 @@
-# Student Success Agent — AI Multi-Agent Student Retention Platform
+# Student Success Agent
 
-> Зупиняємо відтік студентів до того, як вони морально пішли.
+[Українська версія](README.uk.md)
 
-Онлайн-школи втрачають 30–50% студентів, не помічаючи 5–6 ранніх сигналів дропауту. Кожен втрачений студент — $1 848+ прямих збитків (CAC + недоотриманий LTV). **Student Success Agent** — мульти-агентна AI-система, що в реальному часі моніторить активність у LMS і Slack, виявляє студентів у групі ризику, пояснює причину і генерує персональну чернетку повідомлення для повернення.
+**An AI-assisted student retention prototype for online education.** It helps course managers and mentors identify early signs of disengagement, understand potential dropout risks and prepare timely, personalized support.
 
-## Продукт
+Built collaboratively for the **GoIT AI Solutions Hackathon 2026 — 3rd place**. The project was subsequently submitted to Web3 Resilience Lab and reached the Binance final voting stage.
 
-**Для кого:** course manager / mentor онлайн-школи (GoIT, Hillel, Projector тощо), 100–5 000 активних студентів.
+## The problem
 
-**Що робить:**
-- Агент-Спостерігач — збирає сигнали: логіни, здача ДЗ, активність у чаті, оцінки
-- Агент-Аналітик — оцінює ризик дропауту по кожному студенту, виявляє тренди
-- Агент-Стратег — визначає пріоритет дій та стратегію втримання
-- Агент-Комунікатор — генерує персональну чернетку повідомлення у tone-of-voice школи
+A student who stops attending lessons, misses assignments or becomes less engaged may need support before deciding to leave. The concept brings learning activity and communication signals into a single view, helping staff prioritize individual cases rather than manually reviewing every student.
 
-**Ключові метрики:** 7–15% retention uplift з AI; <10% MOOC completion rate без інтервенції.
+## What the prototype includes
 
-## Стек
+- A dashboard with student risk indicators, course progress and analysis history.
+- Individual student profiles showing learning activity, assignments, communication signals and recommended actions.
+- A point-in-time demo mode and historical analysis snapshots.
+- A multi-agent n8n pipeline that observes activity, analyzes risk, proposes interventions and drafts personalized messages for human review.
+- A PostgreSQL data layer and a documented REST API, with a reproducible demo dataset based on OULAD.
 
-| Шар | Технологія |
-|---|---|
-| AI-оркестрація | n8n + Claude API (Anthropic) |
-| База даних | PostgreSQL 16 (Docker) |
-| Backend API | Node.js / TypeScript / Express / Knex |
-| DB-адмін | pgAdmin 4 |
-| Дані для демо | OULAD dataset (Open University, CC BY 4.0) |
-| Dev-середовище | Claude Code (субагенти + слеш-команди) |
+The prototype uses historical learning data and synthetic communication records. It is not a validated dropout prediction model or a production LMS/Slack integration. Retention improvements have not been measured in a live deployment; recommendations should be reviewed by a mentor, not used for automated consequential decisions.
 
-## Швидкий старт
+## My contribution — Nadya Hristuk
+
+**Project Lead & Product Initiator**
+
+- Originated the product idea, made the case for its educational and business value and brought the team together around it.
+- Coordinated the hackathon team, followed up on tasks and checked progress against the presentation deadline.
+- Researched comparable products and market context to support the product analysis and pitch.
+- Prepared the pitch deck and video presentations, including AI-generated visual assets.
+- Presented the product to the hackathon jury and subsequently submitted it to Binance.
+
+The frontend, backend, database, analytical implementation and AI workflows were developed by the team members responsible for those areas. This is a collaborative hackathon project, not a solo engineering project.
+
+## Architecture
+
+```mermaid
+flowchart LR
+    D[OULAD sample and synthetic messages] --> P[(PostgreSQL)]
+    P --> API[Express REST API]
+    API <--> UI[React dashboard]
+    UI -->|Request analysis via API| API
+    API --> N[n8n planner and agents]
+    P <--> N
+    N --> R[Risk analysis and message drafts]
+    R --> P
+```
+
+| Component | Technology |
+| --- | --- |
+| Frontend | React, TypeScript, Vite, Tailwind CSS |
+| Backend | Node.js, TypeScript, Express, Knex |
+| Database | PostgreSQL 16, pgAdmin |
+| AI workflows | n8n, Anthropic Claude API |
+| Infrastructure | Docker Compose |
+| Demo data | Open University Learning Analytics Dataset (OULAD), CC BY 4.0 |
+
+## Run the local demo
+
+Requirements: Node.js 22, npm and Docker with Compose. Use a fresh local demo database; the seed script replaces existing sample records. Do not run it on production data.
 
 ```bash
-git clone https://github.com/smerch88/-data.git
-cd -data
+git clone https://github.com/NadyaHristuk/Student-Success-Agent.git
+cd Student-Success-Agent
 cp .env.example .env
-docker compose up -d
-cd backend && npm install
+# Bind the database services to your own machine
+BIND_HOST=127.0.0.1 docker compose up -d --wait postgres
+cd backend
+npm ci
 npm run migrate:up
-npm run data:full        # завантаження OULAD → семпл → seed у БД
+npm run seed:run
+npm run dev
 ```
 
-Після запуску:
-- **API:** http://localhost:3000/health
-- **pgAdmin:** http://localhost:5050 (логін з `.env`)
+The repository includes a prepared OULAD sample, so downloading the full dataset is not required for this quick start. The backend uses the default local database settings in the example configuration.
 
-Детальний troubleshooting — нижче в розділі "Якщо щось пішло не так".
-
----
-
-*Цей репозиторій — data-layer (Postgres + backend API). Продуктова концепція, архітектура агентів та емпіричний фундамент — у [docs/PROJECT_VISION.md](docs/PROJECT_VISION.md).*
-
----
-
-## Що всередині
-
-- **Postgres 16** — `localhost:5433` (порт 5433, бо на хості вже є локальний postgres на 5432; змінюється через `POSTGRES_PORT` в `.env`)
-- **pgAdmin 4** — http://localhost:5050 (сервер "Local Postgres" попередньо підключений)
-- **Backend** — Express + Knex + pg, TypeScript, `localhost:3000`
-- **Knex міграції та seeds** — у `backend/migrations/` та `backend/seeds/`
-- **OULAD dataset** — реальні дані Open University Learning Analytics (CC BY 4.0); раз-один тягнеться з figshare скриптом `data:download` (gitignored, 500 MB)
-
-## Як підняти з нуля (clone → live demo)
+In a second terminal, from the repository root:
 
 ```bash
-git clone https://github.com/smerch88/-data.git
-cd -data
-cp .env.example .env
-docker compose up -d
-cd backend && npm install
-npm run migrate:up
-npm run data:full        # download OULAD → sample → seed
+cd frontend
+npm ci
+npm run dev
 ```
 
-**Що робить `data:full`** (chain з трьох кроків):
-1. **`data:download`** — тягне OULAD ZIP з figshare (47 MB, CC BY 4.0), перевіряє MD5, розпаковує 7 CSV у `data/oulad/`. Якщо CSV уже є — скіпає.
-2. **`data:sample`** — читає CSV, семплює 15 студентів з AAA-2013J presentation у 4 demo-персони (HIGH_RISK / MEDIUM_RISK / PASS / FALSE_ALARM), генерує синтетичні Slack-повідомлення, пише `data/oulad/sample.json`.
-3. **`seed:run`** — Knex seed файл [01_oulad_sample.ts](backend/seeds/01_oulad_sample.ts) завантажує `sample.json` у БД (3 mentors, 1 course, 15 students, 90 homework, 61 messages).
+| Service | Local address |
+| --- | --- |
+| Dashboard | http://localhost:5180 |
+| Backend health | http://localhost:3000/health |
+| API documentation | http://localhost:3000/docs |
 
-Усі три кроки **ідемпотентні** — повторний `npm run data:full` не качає, не семплить і не дублює, якщо стан незмінний.
+To regenerate the sample instead, use `npm run data:full` from `backend/` on a fresh demo database. This downloads the source dataset, generates the sample and seeds the database.
 
-**Альтернативно через Claude Code**: `/setup` (без OULAD-частини) → потім вручну `npm run data:full`.
+The dashboard and API can be started without an AI API key. Running a new AI analysis additionally requires the n8n workflows and an Anthropic API key. See the [n8n local setup](infra/n8n/README.md); the optional smoke call may consume API credits. Keep credentials local and do not expose this prototype publicly with its development defaults.
 
-### Швидкий smoke-test
+## Further documentation
 
-```bash
-# DB live
-docker compose ps           # очікуємо app-postgres healthy
-# Tables exist
-docker compose exec postgres psql -U app -d appdb -c "\dt public.*"
-# Data loaded
-docker compose exec postgres psql -U app -d appdb -c "SELECT count(*) FROM students;"  # = 15
-# pgAdmin UI
-open http://localhost:5050  # або відкрити в браузері; логін з .env
-# API
-cd backend && npm run dev    # http://localhost:3000/health
-```
+- [Product concept and research](docs/PROJECT_VISION.md)
+- [Data mapping, synthetic records and dataset attribution](data/oulad/MAPPING.md)
+- [Multi-agent technical documentation](n8n/AI_Student_Success_Agent_Technical_Docs.md)
+- [Workflow definitions](n8n/workflows/)
+- [Continuous integration](.github/workflows/ci.yml)
 
-### Якщо щось пішло не так
-
-| Проблема | Рішення |
-|---|---|
-| Postgres не піднімається (port busy) | Змінити `POSTGRES_PORT` в `.env` (default 5433 щоб не конфліктувати з локальним 5432) |
-| `npm run data:download` не може розпакувати ZIP | Перевір, чи є `unzip` (POSIX) або PowerShell (Windows). Скрипт пробує обидва. |
-| Хочу почати з чистого листа | `/db-reset` (⚠️ wipe volume) → `npm run migrate:up` → `npm run data:full` |
-| OULAD MD5 не сходиться | `rm data/oulad/anonymisedData.zip` → `npm run data:download` (перескачає) |
-
-## Через Claude Code
-
-Інфраструктура:
-- `/db-up`, `/db-down`, `/db-reset` (видаляє volume), `/db-logs`
-
-Робота зі схемою:
-- `/schema <опис>` — спроектувати таблиці (агент `schema-designer`)
-- `/migrate-new <опис>` — створити міграцію (агент `db-migrator`)
-- `/migrate-up`, `/migrate-down`, `/migrate-status`
-
-Дані:
-- `/seed-new <опис>`, `/seed`
-
-API:
-- `/route <ендпоінт>` — додати/змінити роут (агент `api-builder`)
-- `/api-dev` — підняти бекенд у dev-режимі
-
-Інспекція:
-- `/inspect <питання>` — read-only запити до БД (агент `db-inspector`)
-
-## Структура
-
-```
-.claude/
-  agents/        ← schema-designer, db-migrator, api-builder, db-inspector
-  commands/      ← слеш-команди
-  settings.json  ← allowlist для часто-вживаних bash команд
-backend/
-  src/           ← express + knex
-  migrations/    ← Knex міграції (.ts) — 5 таблиць EdTech retention схеми
-  seeds/         ← Knex seeds (.ts) — завантажує OULAD-сампл
-  knexfile.ts
-data/oulad/      ← скрипти для тягання + семплу OULAD (raw CSV gitignored)
-  download.js    ← idempotent figshare-fetcher
-  sample.js      ← OULAD → 15 students × 4 personas → sample.json
-  MAPPING.md     ← повний мапінг OULAD-схеми на нашу
-docs/
-  PROJECT_VISION.md   ← продуктова концепція + emпіричний фундамент
-  proofs/             ← screenshots + цитати для всіх числових тверджень
-  telegram/           ← експорт командного дискусу
-tools/proof-researcher/  ← Patchright stealth screenshot-tool для верифікації цифр
-docker-compose.yml
-infra/pgadmin/servers.json
-.env.example
-CLAUDE.md        ← інструкція для Claude Code
-```
-
-## Конвенції
-
-Деталі — у [CLAUDE.md](CLAUDE.md).
-
-## Пам'ять для Claude
-
-[docs/CLAUDE_NOTES.md](docs/CLAUDE_NOTES.md) — спільна пам'ять між сесіями. Туди записуються відкинуті підходи, переваги користувача та технічні пастки оточення. Кожна нова Claude-сесія читає цей файл і дописує туди (або через команду `/note <текст>`).
-
-## Корисні URL
-
-- API: http://localhost:3000 (`/health` для перевірки)
-- pgAdmin: http://localhost:5050 — логін з `.env`, пароль до Postgres вводиться при першому коннекті
+The original demo dataset is based on Kuzilek, Hlosta & Zdrahal (2017), [Open University Learning Analytics Dataset](https://doi.org/10.1038/sdata.2017.171), [data on figshare](https://doi.org/10.6084/m9.figshare.5081998), CC BY 4.0.
