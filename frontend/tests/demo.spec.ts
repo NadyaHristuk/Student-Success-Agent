@@ -37,9 +37,23 @@ test('dashboard, demo date and student profile work against seeded data', async 
   await updated;
   await expect(date).toHaveValue('2025-08-22');
 
+  const detailResponse = await request.get(
+    '/api/analysis/students/' + encodeURIComponent(student.id) + '?asOf=2025-08-22',
+  );
+  expect(detailResponse.ok()).toBeTruthy();
+  const detail = await detailResponse.json();
+  expect(detail.activity.currentModule).toBeGreaterThanOrEqual(0);
+  expect(detail.activity.currentModule).toBeLessThanOrEqual(detail.activity.totalModules);
+  expect(detail.activity.progressPct).toBeGreaterThanOrEqual(0);
+  expect(detail.activity.progressPct).toBeLessThanOrEqual(100);
+
   await page.goto('/students/' + encodeURIComponent(student.id));
   await expect(page.getByText(student.name, { exact: true })).toBeVisible();
   await expect(page.getByRole('heading', { name: 'Активність', exact: true })).toBeVisible();
+  await expect(page.getByText(
+    'Модуль ' + detail.activity.currentModule + ' з ' + detail.activity.totalModules,
+    { exact: true },
+  )).toBeVisible();
   await expect(page.getByText(/Не вдалося завантажити студента/)).toHaveCount(0);
   await page.screenshot({ path: testInfo.outputPath('student-profile.png'), fullPage: true });
 

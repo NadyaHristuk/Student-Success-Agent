@@ -3,6 +3,23 @@ import { db } from '../db';
 
 const router = Router();
 
+// The OULAD demo uses N+1 as a completed-module sentinel. Keep database
+// values intact; display only a valid module number and 0–100% progress.
+function courseProgress(currentValue: unknown, totalValue: unknown) {
+  const total = totalValue == null ? null : Number(totalValue);
+  const current = currentValue == null ? null : Number(currentValue);
+  const totalModules = total !== null && Number.isFinite(total) && total > 0 ? total : null;
+  const currentModule =
+    current !== null && Number.isFinite(current)
+      ? Math.max(0, totalModules === null ? current : Math.min(current, totalModules))
+      : null;
+  const progressPct =
+    totalModules !== null && currentModule !== null
+      ? Math.round((100 * currentModule) / totalModules)
+      : null;
+  return { totalModules, currentModule, progressPct };
+}
+
 // ---------------------------------------------------------------------------
 // Helpers
 // ---------------------------------------------------------------------------
@@ -1482,12 +1499,9 @@ router.get('/students/:id', async (req: Request, res: Response, next: NextFuncti
       loginsLast7d = Number((loginsLast7dRow as any)?.c ?? 0);
       loginsPrev7d = Number((loginsPrev7dRow as any)?.c ?? 0);
 
-      const totalModules = studentRow.total_modules ? Number(studentRow.total_modules) : null;
-      const currentModule = studentRow.current_module ? Number(studentRow.current_module) : null;
-      const progressPct =
-        totalModules && totalModules > 0 && currentModule !== null
-          ? Math.round((100 * currentModule) / totalModules)
-          : null;
+      const { totalModules, currentModule, progressPct } = courseProgress(
+        studentRow.current_module, studentRow.total_modules,
+      );
 
       // Communication: last 6 slack messages with sent_at::date <= effectiveAsOf
       const recentMessagesRaw = await db('slack_messages')
@@ -1673,12 +1687,9 @@ router.get('/students/:id', async (req: Request, res: Response, next: NextFuncti
     loginsLast7d = Number((loginsLast7dRow as any)?.c ?? 0);
     loginsPrev7d = Number((loginsPrev7dRow as any)?.c ?? 0);
 
-    const totalModules = studentRow.total_modules ? Number(studentRow.total_modules) : null;
-    const currentModule = studentRow.current_module ? Number(studentRow.current_module) : null;
-    const progressPct =
-      totalModules && totalModules > 0 && currentModule !== null
-        ? Math.round((100 * currentModule) / totalModules)
-        : null;
+    const { totalModules, currentModule, progressPct } = courseProgress(
+      studentRow.current_module, studentRow.total_modules,
+    );
 
     const recentMessagesRaw = await db('slack_messages')
       .where('student_id', studentId)
