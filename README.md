@@ -92,6 +92,17 @@ To regenerate the sample instead, use `npm run data:full` from `backend/` on a f
 
 The dashboard and API can be started without an AI API key. Running a new AI analysis additionally requires the n8n workflows and an Anthropic API key. See the [n8n local setup](infra/n8n/README.md); the optional smoke call may consume API credits. Keep credentials local and do not expose this prototype publicly with its development defaults.
 
+## Quality checks
+
+The CI workflow builds both applications, migrates and seeds a fresh PostgreSQL database, checks the API and OpenAPI routes, runs a browser smoke test (dashboard, demo date and student profile), and requires a clean npm audit. The browser test uses only the demo dataset; it does not trigger an AI scan or require external credentials. Successful runs publish actual demo screenshots as a workflow artifact.
+
+To run the browser test locally, start the seeded backend as above and leave port 5180 free, then run inside `frontend/`:
+
+```bash
+npx playwright install chromium
+npm run test:e2e
+```
+
 ## Further documentation
 
 - [Product concept and research](docs/PROJECT_VISION.md)
