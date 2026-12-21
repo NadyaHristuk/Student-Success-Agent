@@ -107,3 +107,14 @@ jobs:
       - name: Require a clean npm audit
         working-directory: ${{ matrix.project }}
         run: npm audit --audit-level=low
+
+  n8n-static:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/setup-node@v7
+        with:
+          node-version: '22'
+      - name: Validate workflow graph, webhooks and credential references
+        run: node scripts/validate-n8n.mjs

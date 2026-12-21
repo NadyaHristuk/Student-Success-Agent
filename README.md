@@ -32,6 +32,14 @@ The prototype uses historical learning data and synthetic communication records.
 
 The frontend, backend, database, analytical implementation and AI workflows were developed by the team members responsible for those areas. This is a collaborative hackathon project, not a solo engineering project.
 
+## Demo screenshots
+
+Captured automatically by the browser smoke test on the seeded demo database, before running AI analysis. Student names, contact details and messages are demonstration data.
+
+![Course dashboard with demo metrics and analysis timeline](docs/screenshots/dashboard.png)
+
+![Student profile with activity and communication data](docs/screenshots/student-profile.png)
+
 ## Architecture
 
 ```mermaid
@@ -94,7 +102,7 @@ The dashboard and API can be started without an AI API key. Running a new AI ana
 
 ## Quality checks
 
-The CI workflow builds both applications, migrates and seeds a fresh PostgreSQL database, checks the API and OpenAPI routes, runs a browser smoke test (dashboard, demo date and student profile), and requires a clean npm audit. The browser test uses only the demo dataset; it does not trigger an AI scan or require external credentials. Successful runs publish actual demo screenshots as a workflow artifact.
+The CI workflow builds both applications, migrates and seeds a fresh PostgreSQL database, checks the API and OpenAPI routes, runs a browser smoke test (dashboard, demo date and student profile), validates the exported n8n workflow structure and requires a clean npm audit. The browser test uses only the demo dataset; it does not trigger an AI scan or require external credentials. Successful runs publish actual demo screenshots as a workflow artifact. The static n8n check verifies connections, webhook routes and credential-template references; it does not execute AI agents.
 
 To run the browser test locally, start the seeded backend as above and leave port 5180 free, then run inside `frontend/`:
 
