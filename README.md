@@ -32,6 +32,14 @@ The prototype uses historical learning data and synthetic communication records.
 
 The frontend, backend, database, analytical implementation and AI workflows were developed by the team members responsible for those areas. This is a collaborative hackathon project, not a solo engineering project.
 
+## Demo screenshots
+
+Captured automatically by the browser smoke test on the seeded demo database, before running AI analysis. Student names, contact details and messages are demonstration data.
+
+![Course dashboard with demo metrics and analysis timeline](docs/screenshots/dashboard.png)
+
+![Student profile with activity and communication data](docs/screenshots/student-profile.png)
+
 ## Architecture
 
 ```mermaid
@@ -91,6 +99,17 @@ npm run dev
 To regenerate the sample instead, use `npm run data:full` from `backend/` on a fresh demo database. This downloads the source dataset, generates the sample and seeds the database.
 
 The dashboard and API can be started without an AI API key. Running a new AI analysis additionally requires the n8n workflows and an Anthropic API key. See the [n8n local setup](infra/n8n/README.md); the optional smoke call may consume API credits. Keep credentials local and do not expose this prototype publicly with its development defaults.
+
+## Quality checks
+
+The CI workflow builds both applications, migrates and seeds a fresh PostgreSQL database, checks the API and OpenAPI routes, runs a browser smoke test (dashboard, demo date and student profile), validates the exported n8n workflow structure and requires a clean npm audit. The browser test uses only the demo dataset; it does not trigger an AI scan or require external credentials. Successful runs publish actual demo screenshots as a workflow artifact. The static n8n check verifies connections, webhook routes and credential-template references; it does not execute AI agents.
+
+To run the browser test locally, start the seeded backend as above and leave port 5180 free, then run inside `frontend/`:
+
+```bash
+npx playwright install chromium
+npm run test:e2e
+```
 
 ## Further documentation
 

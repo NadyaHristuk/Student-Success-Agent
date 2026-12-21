@@ -37,7 +37,9 @@ jobs:
         with:
           node-version: '22'
           cache: npm
-          cache-dependency-path: backend/package-lock.json
+          cache-dependency-path: |
+            backend/package-lock.json
+            frontend/package-lock.json
       - run: npm ci
       - run: npm run build
       - run: npm run migrate:up
@@ -50,7 +52,29 @@ jobs:
           curl --fail --silent --show-error --retry 20 --retry-connrefused --retry-delay 1 http://localhost:3000/health > /tmp/student-health.json
           node -e 'const x = require("/tmp/student-health.json"); if (x.status !== "ok" || x.db !== true) process.exit(1)'
           test "$(PGPASSWORD=app psql -h localhost -p 5433 -U app -d appdb -tAc 'SELECT count(*) FROM students')" = 15
-          curl --fail --silent --show-error http://localhost:3000/openapi.json > /dev/null
+          curl --fail --silent --show-error http://localhost:3000/openapi.json > /tmp/student-openapi.json
+          node -e 'const x = require("/tmp/student-openapi.json"); for (const route of ["/health", "/students", "/students/{id}"]) if (!x.paths?.[route]?.get) throw Error("Missing OpenAPI route: " + route)'
+      - name: Install frontend dependencies
+        working-directory: frontend
+        run: npm ci
+      - name: Install Chromium
+        working-directory: frontend
+        run: npx playwright install --with-deps chromium
+      - name: Browser smoke test with the demo database
+        working-directory: frontend
+        run: |
+          npm --prefix ../backend start > /tmp/student-api-e2e.log 2>&1 &
+          api_pid=$!
+          trap 'kill "$api_pid" 2>/dev/null || true; cat /tmp/student-api-e2e.log' EXIT
+          curl --fail --silent --show-error --retry 20 --retry-connrefused --retry-delay 1 http://localhost:3000/health > /dev/null
+          npm run test:e2e
+      - name: Upload verified demo screenshots
+        uses: actions/upload-artifact@v7
+        with:
+          name: demo-screenshots
+          path: frontend/test-results/**/*.png
+          if-no-files-found: error
+          retention-days: 14
 
   frontend:
     runs-on: ubuntu-latest
@@ -80,9 +104,17 @@ jobs:
       - uses: actions/setup-node@v7
         with:
           node-version: '22'
-      - name: Report existing vulnerabilities
+      - name: Require a clean npm audit
         working-directory: ${{ matrix.project }}
-        # Baseline reporting, not a claim that the legacy dependencies are clean.
-        # Keep builds visible while remediation is tracked separately.
-        continue-on-error: true
-        run: npm audit --audit-level=moderate
+        run: npm audit --audit-level=low
+
+  n8n-static:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/setup-node@v7
+        with:
+          node-version: '22'
+      - name: Validate workflow graph, webhooks and credential references
+        run: node scripts/validate-n8n.mjs
