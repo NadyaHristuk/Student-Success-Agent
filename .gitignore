@@ -41,3 +41,7 @@ scratch/
 # parallel-session helpers) — kept local, never in the public repo.
 _recal*
 backend/_*.ts
+
+# Playwright browser test output
+frontend/test-results/
+frontend/playwright-report/
