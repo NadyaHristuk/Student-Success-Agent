@@ -4,7 +4,9 @@
 
 **An AI-assisted student retention prototype for online education.** It helps course managers and mentors identify early signs of disengagement, understand potential dropout risks and prepare timely, personalized support.
 
-Built collaboratively for the **GoIT AI Solutions Hackathon 2026 — 3rd place**. The project was subsequently submitted to Web3 Resilience Lab and reached the Binance final voting stage.
+Built collaboratively by Team 8 (EduGuardian) for the **GoIT AI Solutions Hackathon 2026 — 3rd place**. The project was subsequently submitted to the [Web3 Resilience Lab](https://resiliencelab.w3i.network/) (project `#238`) and reached the final public voting stage but did not receive a grant.
+
+A proposed next step was to validate the concept in an education or retraining pilot, including programs for veterans and displaced learners.
 
 ## The problem
 
