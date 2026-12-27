@@ -27,7 +27,10 @@ The prototype uses historical learning data and synthetic communication records.
 **Project Lead & Product Initiator**
 
 - Originated the product idea, made the case for its educational and business value and brought the team together around it.
-- Coordinated the hackathon team, followed up on tasks and checked progress against the presentation deadline.
+- Coordinated the hackathon team, broke work into Trello tasks, reviewed progress and aligned priorities across design, engineering, data analytics and the pitch deadline.
+- Translated hands-on mentoring experience into product requirements and early-warning scenarios, including a shift from on-time to late assignment submission.
+- Prepared and iterated requirements for the course-manager dashboard, collaborating with the UX designer and specifying proposed cohort metrics, risk trends and data requirements.
+- Coordinated specifications for n8n workflows and dataset validation with the responsible engineers and data analysts, and prepared discovery questionnaires for course managers.
 - Researched comparable products and market context to support the product analysis and pitch.
 - Prepared the pitch deck and video presentations, including AI-generated visual assets.
 - Presented the product to the hackathon jury and subsequently submitted it to Binance.
@@ -39,6 +42,12 @@ The frontend, backend, database, analytical implementation and AI workflows were
 The idea grew out of practical experience supporting learners at GoIT: changes in learning activity and communication can appear before a student formally withdraws. The product hypothesis is that combining these signals with an explanation and a suggested next step can help mentors prioritize supportive conversations.
 
 The team explored competing student-success products, the value proposition and a dashboard prototype during the hackathon. The research, pitch and demo focused on a mentor-facing copilot, not on replacing educators or assigning automated consequences to learners.
+
+### Dashboard requirements and data reasoning
+
+The dashboard design discussions focused on one selected cohort at a time. Proposed summary indicators included cohort size, mean risk score and its trend, missed or late assignments for the current week, and a candidate signal for particularly difficult course modules. The requirement was to trace each metric back to the database rather than show decorative numbers. The manager journey was conceived around identifying a possible concern, inspecting context, reviewing a recommended action and approving any outreach.
+
+These examples describe requirements and design decisions considered during the hackathon; not every proposed indicator was implemented or validated. The visual design and engineering implementation remain the work of their respective team members.
 
 ### Proposed next steps
 
