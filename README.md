@@ -34,6 +34,21 @@ The prototype uses historical learning data and synthetic communication records.
 
 The frontend, backend, database, analytical implementation and AI workflows were developed by the team members responsible for those areas. This is a collaborative hackathon project, not a solo engineering project.
 
+## Product case study
+
+The idea grew out of practical experience supporting learners at GoIT: changes in learning activity and communication can appear before a student formally withdraws. The product hypothesis is that combining these signals with an explanation and a suggested next step can help mentors prioritize supportive conversations.
+
+The team explored competing student-success products, the value proposition and a dashboard prototype during the hackathon. The research, pitch and demo focused on a mentor-facing copilot, not on replacing educators or assigning automated consequences to learners.
+
+### Proposed next steps
+
+- Connect authorized LMS and communication data sources, then validate whether the combined signals are useful in a real setting.
+- Add scheduled daily monitoring and a Slack outreach workflow, with mentor approval before any message is sent.
+- Explore a pilot with an online school or a professional reskilling program, including programs supporting veterans and displaced learners.
+- Evaluate early detection, mentor-reviewed interventions, learner follow-through, course completion and retention against an agreed baseline or comparison group. Track false alerts and use appropriate privacy and access safeguards.
+
+These were product hypotheses and roadmap items, not delivered integrations, deployed pilots or measured outcomes. The same signal-to-support pattern could be explored in other contexts, such as employee onboarding or community support. No Web3 or blockchain functionality was implemented.
+
 ## Demo screenshots
 
 Captured automatically by the browser smoke test on the seeded demo database, before running AI analysis. Student names, contact details and messages are demonstration data.
